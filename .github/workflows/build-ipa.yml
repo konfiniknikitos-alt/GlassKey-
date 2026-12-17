@@ -11,7 +11,8 @@ permissions:
 jobs:
   build-ipa:
     name: Build Unsigned iOS IPA
-    runs-on: macos-15
+    runs-on: "macos-15"
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -71,4 +72,4 @@ jobs:
           gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/$TAG" 2>/dev/null || true
           gh release create "$TAG" GlassKey-unsigned.ipa \
             --title "GlassKey — Liquid Glass Keyboard" \
-            --notes "Скачайте файл GlassKey-unsigned.ipa прямо на iPhone и подпишите своим сертификатом (ESign, Feather, GBox и др.). При подписи обязательно включите подпись расширений (App Extensions / PlugIns)."
+            --notes "Скачайте GlassKey-unsigned.ipa на iPhone и подпишите своим сертификатом (включите подпись PlugIns/App Extensions)."
