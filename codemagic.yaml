@@ -1,0 +1,23 @@
+workflows:
+  glasskey-ios:
+    name: GlassKey iOS (unsigned IPA)
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build GlassKey.app unsigned (iphoneos)
+        script: |
+          xcodebuild -project GlassKey.xcodeproj -scheme GlassKey -configuration Release -sdk iphoneos -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" AD_HOC_CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned IPA
+        script: |
+          mkdir -p build/Payload
+          cp -R "build/DerivedData/Build/Products/Release-iphoneos/GlassKey.app" build/Payload/
+          cd build && zip -r -y ../GlassKey-unsigned.ipa Payload && cd ..
+          ls -lh GlassKey-unsigned.ipa
+    artifacts:
+      - GlassKey-unsigned.ipa
